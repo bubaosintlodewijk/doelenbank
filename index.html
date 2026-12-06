@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Doelenbank BuBaO Sint-Lodewijk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: helder, warm, schooltaal voor collega's
+   IDEA: een kast met leerblokken; elk blok opent een trap van 3 niveaus
+   PICTURE: grote gekleurde blokken met eigen tekening (munten, open boek)
+   COLOUR+TYPE: diepblauw veld, goudgeel voor geld, koraal voor lezen; Lexend
+   LAYOUT: band met titel+zoek, blokkenrooster, detail met niveautrap en doelenlijst */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#14213d,#eef2fb);--soft:light-dark(#5a6680,#a9b4cc);--band:light-dark(#1f3a93,#16255c);--card:light-dark(#f4f6fb,#18223a);--line:light-dark(#dfe4ef,#2a3654);--gold:#ffc83d;--coral:#ff6b57;--focus:#ff9f1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) 0 clamp(20px,3vw,36px)}
+.top h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+.top p{margin:8px 0 18px;color:#d7defa;max-width:60ch}
+.zoek{display:flex;gap:8px;flex-wrap:wrap}
+.zoek input{flex:1 1 280px;min-height:48px;border-radius:12px;border:0;padding:0 16px;font-size:16px;color:#14213d;background:#fff}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+.filters>span{font-size:14px;color:#d7defa}
+#filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #9fb0e8;background:transparent;color:#fff;cursor:pointer;font-size:15px}
+.chip small{display:block;font-size:11px;line-height:1;opacity:.8;margin-top:-2px}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14213d;font-weight:600}
+.verborgen{font-size:13px;color:var(--soft);margin:-14px 0 22px}
+.crumb{display:none;margin-bottom:12px}
+.crumb button{background:none;border:0;color:#fff;cursor:pointer;padding:8px 0;min-height:44px;font-weight:600}
+</style>
+<header class="top"><div class="wrap">
+  <div class="crumb" id="crumb"><button id="terug">← Alle domeinen</button></div>
+  <h1 id="titel">Doelenbank BuBaO Sint-Lodewijk</h1>
+  <p id="sub">Kies een blok om de doelen per niveau te bekijken. Vink doelen aan en kopieer ze, bijvoorbeeld voor een IHP.</p>
+  <div class="zoek"><input id="q" type="search" placeholder="Zoek een doel of Op.stap-code, bv. wisselgeld of GL2" aria-label="Zoek in alle doelen"></div>
+  <div class="filters" role="group" aria-label="Filter op leeftijd"><span>Toon:</span><div id="filters"></div></div>
+</div></header>
+
+<style>
+#blokken{padding:clamp(24px,4vw,48px) 0 40px}
+.domein{margin-bottom:clamp(28px,4vw,48px)}
+.domein>h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.domein>h2::before{content:"";width:18px;height:18px;border-radius:5px;background:var(--dk);flex:none}
+.domein>h2 small{font-size:14px;font-weight:400;color:var(--soft)}
+.groep{font-size:18px;font-weight:600;color:var(--ink);margin:26px 0 12px;padding-left:12px;border-left:4px solid var(--dk)}
+.domein>h2+.groep{margin-top:0}
+.rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.blok{position:relative;text-align:left;border:0;border-radius:20px;padding:20px 20px 22px;cursor:pointer;color:#14213d;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 10px 0 rgba(0,0,0,.14);transition:transform .15s}
+.blok:hover{transform:translateY(-4px)}
+.blok svg{display:block;width:52%;max-width:150px;height:auto;margin:0 0 auto auto;padding-bottom:12px}
+.blok h3{font-size:23px;font-weight:800}
+.blok .meta{font-size:14px;margin-top:6px;opacity:.85}
+.blok .tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.6);padding:4px 10px;border-radius:99px;align-self:flex-start}
+.nieuw{background:var(--card)!important;border:2px dashed var(--line)!important;box-shadow:none;color:var(--soft)!important;cursor:default}
+.nieuw:hover{transform:none}
+.nieuw{min-height:130px;justify-content:center}
+.nieuw h3{font-size:19px}
+</style>
+<main class="wrap">
+<section id="blokken" aria-label="Blokken per domein"></section>
+
+<style>
+#detail{display:none;padding:clamp(20px,3vw,40px) 0 120px}
+.trap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:28px}
+.trede{border:0;border-radius:16px 16px 6px 6px;padding:14px 14px 12px;cursor:pointer;text-align:left;background:var(--card);color:var(--ink);border-bottom:6px solid var(--line);min-height:44px}
+.trede:nth-child(1){height:96px}.trede:nth-child(2){height:120px}.trede:nth-child(3){height:144px}
+.trede b{display:block;font-size:20px}
+.trede span{font-size:13px;color:var(--soft)}
+.trede[aria-pressed=true]{background:var(--kleur);color:#14213d;border-bottom-color:#14213d}
+.trede[aria-pressed=true] span{color:#14213d}
+.cat{margin:0 0 26px}
+.cat h3{font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+.cat h3 small{font-size:13px;color:var(--soft);font-weight:400;white-space:nowrap}
+.leeg{color:var(--soft);font-size:14px;margin:6px 0}
+.doel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:start}
+.doel input{width:22px;height:22px;margin-top:2px;accent-color:var(--band)}
+.doel .t{font-weight:600}
+.doel .x{color:var(--soft);font-size:15px;margin-top:2px}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.codes span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.bron{font-size:13px;color:var(--soft);margin-top:30px}
+mark{background:var(--gold);color:#14213d;border-radius:3px}
+.zoekres h3 small{font-weight:400}
+</style>
+<section id="detail" aria-live="polite"></section>
+</main>
+
+<style>
+.balk{position:fixed;left:0;right:0;bottom:0;background:var(--band);color:#fff;padding:12px max(5vw,16px);display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:5}
+.balk button{min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:600;cursor:pointer}
+.balk .kop{background:var(--gold);color:#14213d}
+.balk .wis{background:transparent;color:#fff;border:1px solid #9fb0e8}
+</style>
+<div class="balk" id="balk"><span id="aantal"></span><span><button class="wis" id="wis">Wis selectie</button> <button class="kop" id="kop">Kopieer gekozen doelen</button></span></div>
+
+<script>
+{
+const G=(t,c,x)=>({t,c:c||'',x:x||''});
+const BLOKKEN=[
+ {id:'geldrekenen',naam:'Geldrekenen',kleur:'#ffc83d',bron:'Smartschool › Minidatabanken › Vaardig rekenen › Geldrekenen',icoon:'geld',niveaus:[
+  {naam:'Verkennen',sub:'Voorschools & functioneel',cats:[
+   {naam:"Onderzoeken van het begrip 'geld' door actief ervaringen op te doen: winkelspel",doelen:[
+    G("Ik ruil een ‘munt’ om een product te kopen in de winkel.","2.3.PF3.7 · 2.3.PF3.8 · 2.3.GJK.16 · 2.3.GJK.18","Ik ken de begrippen ‘geven’, ‘krijgen’, ‘ruilen’, ‘kopen’, ‘verkopen’."),
+    G("Ik betaal met één ‘munt’ om één product te kopen in de winkel.","2.3.GJK.17 · 2.3.GK3.27","Ik betaal met één betaalmiddel om één product te kopen in de winkel."),
+    G("Ik betaal met meerdere munten om meerdere producten te kopen in de winkel (1-1 relatie).","2.3.GK2.17 · 2.3.GK2.18","Ik ken de begrippen ‘betalen’, ‘prijs’."),
+    G("Ik lees de prijs van het product en betaal deze in de winkel. (Product kost €2, dus ik betaal met 2 munten van dezelfde waarde. K2: tot 5, K3: tot 10)","2.3.GK2.19 · 2.3.GK2.20 · 2.3.GK2.21 · 2.3.GK3.25 · 2.3.GK3.29 · 2.3.GK3.30 · 2.3.GK3.31","Ik ken de begrippen ‘euro’, ‘kost meer/minder/evenveel’, ‘kost het meest/minst’."),
+    G("Ik kan de munten, die ik niet nodig heb om te betalen, sparen.","2.3.GK3.26")]},
+   {naam:'Verhaal koning euro en kabouter cent: overgang naar categoriseren van euro’s en centen',doelen:[]}]},
+  {naam:'Verwerken',sub:'Schools & functioneel',cats:[
+   {naam:'Categoriseren van euro’s en centen',doelen:[
+    G("Ik groepeer de munten en biljetten in 2 groepen (euro’s en centen) aan de hand van het verhaal van koning euro en kabouter cent.","2.3.SF5.1"),
+    G("Ik groepeer de munten volgens kleur (goud, koper, 2 kleuren) en de biljetten volgens grootte zonder de waarde ervan te benoemen.")]},
+   {naam:'Waarde aflezen',doelen:[
+    G("Ik toon de munt of het biljet dat wordt gevraagd aan."),
+    G("Ik leg de munten en biljetten op dezelfde manier naast elkaar, met de muntzijde of de waarde duidelijk zichtbaar, zodat ik deze met elkaar kan vergelijken."),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2 en €5.","2.3.GK2.19"),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2, €5 en €10.","2.3.GK3.29"),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2, €5, €10 en €20.","2.3.GL1.27"),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2, €5, €10, €20, €50, €100 en 50c.","2.3.GL2.30"),
+    G("Ik weet dat €1 gelijk is aan 100c of 2x50c.","2.3.GL2.31"),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2, €5, €10, €20, €50, €100, €200, 50c, 20c en 10c.","2.3.GL3.40"),
+    G("Ik lees de waarde van een munt of biljet correct af: €1, €2, €5, €10, €20, €50, €100, €200, 50c, 20c, 10c, 5c, 2c en 1c.","2.3.GL4.50")]},
+   {naam:'Waarde vergelijken',doelen:[
+    G("Ik vergelijk de waarde van munten en biljetten en kan benoemen welke het meeste waard is."),
+    G("Ik kan de gelijkwaardigheid van verschillende combinaties munten en biljetten aantonen. (bv. 5 munten van €1 = biljet van €5)")]},
+   {naam:'Seriëren van euro’s, centen en gemengd',doelen:[G("Ik orden munten en biljetten volgens de waarde ervan.")]},
+   {naam:'Gepast betalen',doelen:[
+    G("Ik lees de prijs op een prijskaartje correct af, ongeacht hoe dit wordt genoteerd (bv. 5,-)."),
+    G("Ik betaal een bedrag (tot en met €5) gepast met muntstukken van €1.","2.3.GK2.22 · 2.3.GK2.23"),
+    G("Ik betaal een bedrag (tot en met €10) gepast met muntstukken van €1.","2.3.GK3.28 · 2.3.GK3.32"),
+    G("Ik betaal de totaalprijs tot €10.","2.3.GK3.33"),
+    G("Ik betaal een bedrag (tot en met €5) gepast met muntstukken of biljetten van €1, €2 en €5.","2.3.GL1.30","Ik betaal de totaalprijs van meerdere producten tot op €1."),
+    G("Ik betaal een bedrag (tot en met €10) gepast met muntstukken of biljetten van €1, €2, €5 en €10.","2.3.GL1.28 · 2.3.GL1.29"),
+    G("Ik betaal een bedrag (tot en met €20) gepast met muntstukken of biljetten van €1, €2, €5, €10 en €20.","2.3.GL1.28 · 2.3.GL1.29"),
+    G("Ik betaal een bedrag (tot en met €100) gepast met muntstukken of biljetten van €1, €2, €5, €10, €20, €50, €100 en 50c.","2.3.GL2.32 · 2.3.GL2.33"),
+    G("Ik betaal de totaalprijs van meerdere producten tot op €1.","2.3.GL2.34"),
+    G("Ik betaal een bedrag (tot en met €200) gepast met muntstukken of biljetten van €1, €2, €5, €10, €20, €50, €100, €200, 50c, 20c en 10c.","2.3.GL3.41 · 2.3.GL3.42"),
+    G("Ik betaal de totaalprijs van meerdere producten tot op €1.","2.3.GL3.43"),
+    G("Ik betaal een bedrag (tot en met €200) gepast met muntstukken of biljetten van €1, €2, €5, €10, €20, €50, €100, €200, 50c, 20c, 10c, 5c, 2c en 1c.","2.3.GL4.51 · 2.3.GL4.52"),
+    G("Ik betaal de totaalprijs van meerdere producten tot op 1c met behulp van de ZRM.","2.3.GL4.53")]},
+   {naam:'Afronden naar makkelijk te betalen bedrag',doelen:[G("Ik lees de prijs benaderend af door enkel naar het getal voor de komma te kijken. Om te betalen rond ik af naar boven (€3,29 → €4).","2.3.SF5.2")]},
+   {naam:'Wisselen van munten en biljetten',doelen:[
+    G("Ik wissel een bedrag tot op €1.","2.3.GL1.28"),G("Ik wissel een bedrag tot op 50c.","2.3.GL2.32"),
+    G("Ik wissel een bedrag tot op 10c.","2.3.GL3.41"),G("Ik wissel een bedrag tot op 1c.","2.3.GL4.52")]},
+   {naam:'(Afgerond) betalen met wisselgeld',doelen:[
+    G("Ik weet of ik voldoende geld heb om bepaalde producten aan te kopen."),
+    G("Ik wacht op mijn wisselgeld en tel dit na."),
+    G("Ik geef wisselgeld terug tot op €1.","2.3.GL1.28"),G("Ik geef wisselgeld terug tot op 50c.","2.3.GL2.32"),
+    G("Ik geef wisselgeld terug tot op 10c.","2.3.GL3.41"),G("Ik geef wisselgeld terug tot op 1c.","2.3.GL4.52")]},
+   {naam:'Afkortingen en symbolen',doelen:[G("Ik ken het euroteken als notatie voor euro en de ‘c’ als afkorting voor cent.","2.3.GL1.31 · 2.3.GL2.52 · 2.3.GL3.44 · 2.3.GL4.54","Ik plaats het euroteken voor het bedrag. Ik plaats het centteken na het bedrag.")]},
+   {naam:'Relatieve waarde van geld',doelen:[]}]},
+  {naam:'Verdiepen',sub:'Schools & functioneel',cats:[
+   {naam:'Prijs per kg/l/stuk',doelen:[]},
+   {naam:'Korting',doelen:[G("Ik ken de begrippen oude prijs, nieuwe prijs en korting.","2.3.GL5.46"),G("Ik kan de nieuwe prijs uitrekenen met de ZRM.","2.3.GL5.47")]},
+   {naam:'Winst-verlies',doelen:[]},
+   {naam:'Cash bedragen worden afgerond in de winkel (tot op 5c)',doelen:[]},
+   {naam:'Biljet €500 en munten 1c en 2c verdwijnen',doelen:[]}]}]},
+ {id:'rekentrappers-1',naam:'RekenTrappers 1',bron:'RekenTrappers 1',icoon:'trap',niveaus:[]},
+ {id:'rekentrappers-2',naam:'RekenTrappers 2',bron:'RekenTrappers 2',icoon:'trap',niveaus:[]},
+ {id:'rekentrappers-3',naam:'RekenTrappers 3',bron:'RekenTrappers 3',icoon:'trap',niveaus:[]},
+ {id:'rekentrappers-4',naam:'RekenTrappers 4',bron:'RekenTrappers 4',icoon:'trap',niveaus:[]},
+ {id:'aanvankelijk-lezen',naam:'Aanvankelijk lezen',bron:'Veilig leren lezen',icoon:'boek',niveaus:[]}
+];
+const DOMEINEN=[
+ {naam:'Wiskunde',kleur:'#ffc83d',groepen:[{naam:'Getallenkennis en bewerkingen',blokken:['rekentrappers-1','rekentrappers-2','rekentrappers-3','rekentrappers-4']},{naam:'Meten en metend rekenen – meetkunde',blokken:['geldrekenen']}]},
+ {naam:'Nederlands en communicatie',kleur:'#ff6b57',blokken:['aanvankelijk-lezen']},
+ {naam:'Sociaal-emotioneel leren',kleur:'#c9a3ff',blokken:[]},
+ {naam:'Leren leren',kleur:'#5cc8e8',blokken:[]},
+ {naam:'Zelfredzaamheid',kleur:'#8fd694',blokken:[]}];
+DOMEINEN.forEach(d=>{if(!d.groepen)d.groepen=[{naam:'',blokken:d.blokken}];d.blokken=d.groepen.flatMap(g=>g.blokken)});
+DOMEINEN.forEach(d=>d.groepen.forEach(g=>g.blokken.forEach(id=>{const b=BLOKKEN.find(x=>x.id===id);b.kleur=d.kleur;b.domein=d.naam;b.groep=g.naam})));
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ geld:`<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="88" rx="44" ry="8" fill="rgba(0,0,0,.12)"/>${[0,1,2,3].map(i=>`<ellipse cx="46" cy="${76-i*12}" rx="30" ry="10" fill="#c98a00"/><ellipse cx="46" cy="${72-i*12}" rx="30" ry="10" fill="#ffe08a" stroke="#c98a00" stroke-width="2"/>`).join('')}<rect x="66" y="40" width="44" height="28" rx="4" fill="#7fc8a9" stroke="#2f7d5b" stroke-width="2" transform="rotate(-12 88 54)"/><text x="46" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#c98a00">€</text></svg>`,
+ trap:`<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="90" rx="48" ry="7" fill="rgba(0,0,0,.12)"/>${[0,1,2,3].map(i=>`<rect x="${14+i*24}" y="${66-i*16}" width="24" height="${22+i*16}" fill="${['#fff','#ffe9a8','#ffd45c','#f0b400'][i]}" stroke="#a87800" stroke-width="2"/><text x="${26+i*24}" y="${82}" text-anchor="middle" font-size="13" font-weight="800" fill="#a87800">${i+1}</text>`).join('')}</svg>`,
+ boek:`<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="90" rx="46" ry="7" fill="rgba(0,0,0,.12)"/><path d="M60 26 Q36 14 10 20 V82 Q36 76 60 86Z" fill="#fff" stroke="#b33a2b" stroke-width="3"/><path d="M60 26 Q84 14 110 20 V82 Q84 76 60 86Z" fill="#ffe3de" stroke="#b33a2b" stroke-width="3"/>${[34,46,58].map(y=>`<path d="M20 ${y} Q36 ${y-4} 52 ${y+2}" stroke="#b33a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M68 ${y+2} Q84 ${y-4} 100 ${y}" stroke="#b33a2b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`).join('')}</svg>`};
+
+const FILTERS=[
+ {id:'alle',naam:'Alle doelen'},
+ {id:'vs',naam:'Voorschools',kl:'Fase 1 - Fase 3',re:/\.PF\d/},
+ {id:'kl',naam:'Kleuters',kl:'JK · K2 · K3',re:/\.G(JK|K\d)\./},
+ {id:'l12',naam:'1ste graad',kl:'1-2 lj',re:/\.GL[12]\./},
+ {id:'l34',naam:'2de graad',kl:'3-4 lj',re:/\.GL[34]\./},
+ {id:'l56',naam:'3de graad',kl:'5-6 lj',re:/\.GL[56]\./}];
+const actief=new Set();
+const past=d=>!actief.size||FILTERS.some(f=>actief.has(f.id)&&f.re.test(d.c));
+function filterknoppen(){$('filters').innerHTML=FILTERS.map(f=>{const on=f.id==='alle'?!actief.size:actief.has(f.id);return `<button class="chip" data-f="${f.id}" aria-pressed="${on}">${esc(f.naam)}${f.kl?`<small>${esc(f.kl)}</small>`:''}</button>`}).join('')}
+const sel=new Map();
+const $=id=>document.getElementById(id);
+const telN=n=>n.cats.reduce((s,c)=>s+c.doelen.filter(past).length,0);
+const tel=b=>b.niveaus.reduce((a,n)=>a+telN(n),0);
+const key=(b,n,c,d)=>[b,n,c,d].join('-');
+
+function blokken(){
+ const kaart=b=>{const n=tel(b);return `<button class="blok" style="background:${b.kleur}" data-b="${b.id}">${ICON[b.icoon]||''}<h3>${esc(b.naam)}</h3><div class="meta">${b.niveaus.length?b.niveaus.length+' niveaus · '+n+' doelen':'Bron: '+esc(b.bron)}</div>${b.niveaus.length?'':'<span class="tag">Doelen volgen</span>'}</button>`};
+ const nieuw=t=>`<div class="blok nieuw"><h3>Nieuw blok</h3><div class="meta">${t}</div></div>`;
+ $('blokken').innerHTML=DOMEINEN.map(d=>`<section class="domein" style="--dk:${d.kleur}"><h2>${esc(d.naam)}<small>${d.blokken.length?d.blokken.length+(d.blokken.length===1?' blok':' blokken'):''}</small></h2>${d.groepen.map(g=>`${g.naam?`<h3 class="groep">${esc(g.naam)}</h3>`:''}<div class="rooster">${g.blokken.map(id=>kaart(BLOKKEN.find(x=>x.id===id))).join('')}${nieuw(g.blokken.length?'Plaats voor een volgend blok.':'Nog geen blokken in dit domein.')}</div>`).join('')}</section>`).join('');
+}
+function doelHTML(b,ni,ci,di,d,q){
+ const k=key(b.id,ni,ci,di),hl=s=>q?esc(s).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>'):esc(s);
+ return `<label class="doel"><input type="checkbox" data-k="${k}" ${sel.has(k)?'checked':''}><div><div class="t">${hl(d.t)}</div>${d.x?`<div class="x">→ ${hl(d.x)}</div>`:''}${d.c?`<div class="codes">${d.c.split(' · ').map(c=>`<span>Op.stap ${hl(c)}</span>`).join('')}</div>`:''}</div></label>`;
+}
+let huidig=null,niv=0;
+function toonBlok(id){
+ const b=BLOKKEN.find(x=>x.id===id);if(!b)return home();
+ huidig=b;$('blokken').style.display='none';$('detail').style.display='block';$('crumb').style.display='block';
+ $('titel').textContent=b.naam;document.documentElement.style.setProperty('--kleur',b.kleur);
+ if(!b.niveaus.length){$('sub').textContent='Bron: '+b.bron+'.';$('detail').innerHTML=`<p class="leeg" style="font-size:17px">Voor dit blok zijn nog geen doelen ingeladen. Ze volgen uit ${esc(b.bron)}.</p>`;return}
+ $('sub').textContent=b.niveaus.length+' niveaus · '+tel(b)+' doelen. Kies een niveau.';
+ niv=Math.min(niv,b.niveaus.length-1);teken();
+}
+function teken(){
+ const b=huidig,n=b.niveaus[niv];
+ const zonder=actief.size?n.cats.reduce((s,c)=>s+c.doelen.filter(d=>!/\.(PF|G)/.test(d.c)).length,0):0;
+ $('detail').innerHTML=`<div class="trap" role="group" aria-label="Niveaus">${b.niveaus.map((x,i)=>`<button class="trede" data-n="${i}" aria-pressed="${i===niv}"><b>${i+1}. ${esc(x.naam)}</b><span>${esc(x.sub)} · ${telN(x)} doelen</span></button>`).join('')}</div>`
+ +(zonder?`<p class="verborgen">${zonder} doelen zonder leeftijdscode (geen code of enkel een S-routecode) zijn verborgen door de filter. Kies “Alle doelen” om ze te zien.</p>`:'')
+ +n.cats.map((c,ci)=>{const z=c.doelen.map((d,di)=>[d,di]).filter(([d])=>past(d));return `<div class="cat"><h3>${esc(c.naam)}<small>${z.length} doelen</small></h3>${z.length?z.map(([d,di])=>doelHTML(b,niv,ci,di,d)).join(''):`<p class="leeg">${c.doelen.length?'Geen doelen voor deze leeftijd.':'Nog geen doelen in de minidatabank.'}</p>`}</div>`}).join('')
+ +`<p class="bron">Bron: ${esc(b.bron)}</p>`;
+}
+function zoek(q){
+ q=q.trim();if(!q){huidig?toonBlok(huidig.id):home();return}
+ const ql=q.toLowerCase(),uit=[];
+ BLOKKEN.forEach(b=>b.niveaus.forEach((n,ni)=>n.cats.forEach((c,ci)=>c.doelen.forEach((d,di)=>{if(past(d)&&(d.t+' '+d.x+' '+d.c).toLowerCase().includes(ql))uit.push(`<div class="cat zoekres"><h3>${esc(b.naam)} › ${esc(n.naam)}<small>${esc(c.naam)}</small></h3>${doelHTML(b,ni,ci,di,d,q)}</div>`)}))));
+ $('blokken').style.display='none';$('detail').style.display='block';$('crumb').style.display='block';
+ $('titel').textContent='Zoekresultaten';$('sub').textContent=uit.length+' doelen gevonden voor “'+q+'”.';
+ $('detail').innerHTML=uit.join('')||'<p class="leeg">Geen doelen gevonden.</p>';
+}
+function home(){huidig=null;$('blokken').style.display='block';$('detail').style.display='none';$('crumb').style.display='none';$('titel').textContent='Doelenbank BuBaO Sint-Lodewijk';$('sub').textContent='Kies een blok om de doelen per niveau te bekijken. Vink doelen aan en kopieer ze, bijvoorbeeld voor een IHP.'}
+function route(){$('q').value='';const h=location.hash.slice(1);h?toonBlok(h):home();window.scrollTo(0,0)}
+function balk(){$('balk').style.display=sel.size?'flex':'none';$('aantal').textContent=sel.size+(sel.size===1?' doel':' doelen')+' gekozen'}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-b]');if(b){niv=0;location.hash=b.dataset.b;return}
+ const t=e.target.closest('[data-n]');if(t){niv=+t.dataset.n;teken();return}
+ const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;if(id==='alle')actief.clear();else actief.has(id)?actief.delete(id):actief.add(id);
+  try{localStorage.setItem('doelenFilter',[...actief].join(','))}catch(_){}
+  filterknoppen();const q=$('q').value;if(q.trim())zoek(q);else if(huidig)toonBlok(huidig.id);else blokken();return}
+});
+document.addEventListener('change',e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ const [bid,ni,ci,di]=k.split(/-(?=\d)/),b=BLOKKEN.find(x=>x.id===bid),d=b.niveaus[ni].cats[ci].doelen[di];
+ e.target.checked?sel.set(k,d.t+(d.x?' → '+d.x:'')+(d.c?' (Op.stap '+d.c+')':'')):sel.delete(k);balk();
+});
+$('terug').addEventListener('click',()=>{if(location.hash)location.hash='';else route()});
+$('q').addEventListener('input',e=>zoek(e.target.value));
+$('wis').addEventListener('click',()=>{sel.clear();document.querySelectorAll('[data-k]').forEach(c=>c.checked=false);balk()});
+$('kop').addEventListener('click',async()=>{const txt=[...sel.values()].map(s=>'- '+s).join('\n');try{await navigator.clipboard.writeText(txt);$('aantal').textContent='Gekopieerd!'}catch(_){$('aantal').textContent='Kopiëren lukte niet'}setTimeout(balk,1800)});
+window.addEventListener('hashchange',route);
+try{(localStorage.getItem('doelenFilter')||'').split(',').filter(x=>FILTERS.some(f=>f.id===x&&f.re)).forEach(x=>actief.add(x))}catch(_){}
+filterknoppen();blokken();route();
+}
+</script>
+</body>
+</html>
