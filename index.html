@@ -178,8 +178,8 @@ const DOMEINEN=[
  {naam:'Wiskunde',kleur:'#ffc83d',groepen:[{naam:'Getallenkennis en bewerkingen',blokken:['rekentrappers-1','rekentrappers-2','rekentrappers-3','rekentrappers-4']},{naam:'Meten en metend rekenen – meetkunde',blokken:['geldrekenen']}]},
  {naam:'Nederlands en communicatie',kleur:'#ff6b57',blokken:['aanvankelijk-lezen']},
  {naam:'Sociaal-emotioneel leren',kleur:'#c9a3ff',blokken:[]},
- {naam:'Leren leren',kleur:'#5cc8e8',blokken:[]},
- {naam:'Zelfredzaamheid',kleur:'#8fd694',blokken:[]}];
+ {naam:'Leren leren en zelfredzaamheid',kleur:'#5cc8e8',blokken:[]},
+ {naam:'Motoriek',kleur:'#ff9fc6',blokken:[]}];
 DOMEINEN.forEach(d=>{if(!d.groepen)d.groepen=[{naam:'',blokken:d.blokken}];d.blokken=d.groepen.flatMap(g=>g.blokken)});
 DOMEINEN.forEach(d=>d.groepen.forEach(g=>g.blokken.forEach(id=>{const b=BLOKKEN.find(x=>x.id===id);b.kleur=d.kleur;b.domein=d.naam;b.groep=g.naam})));
 
